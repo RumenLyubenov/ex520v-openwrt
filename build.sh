@@ -7,7 +7,6 @@
 set -e
 
 OPENWRT_URL=https://github.com/openwrt/openwrt.git
-OPENWRT_COMMIT=44b73b738d18e424d86a34be3fb1d93cf3d718d6   # openwrt-25.12
 
 TOP=$(cd "$(dirname "$0")" && pwd)
 JOBS="${1:-$(nproc)}"
@@ -16,7 +15,7 @@ if [ ! -d "$TOP/openwrt/.git" ]; then
 	git clone "$OPENWRT_URL" "$TOP/openwrt"
 fi
 cd "$TOP/openwrt"
-git checkout -q "$OPENWRT_COMMIT"
+git checkout -q openwrt-25.12
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
