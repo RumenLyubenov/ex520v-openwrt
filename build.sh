@@ -24,6 +24,8 @@ cp "$TOP/config/feeds.conf" feeds.conf
 ./scripts/feeds install -a
 
 cp "$TOP/config/ex520v.diffconfig" .config
+echo "CONFIG_PACKAGE_luci-app-sqm=y" >> .config
+echo "CONFIG_PACKAGE_luci-i18n-sqm-tr=y" >> .config
 make defconfig
 
 rm -rf files
