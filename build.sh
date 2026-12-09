@@ -6,7 +6,7 @@
 
 set -e
 
-OPENWRT_URL=https://github.com
+OPENWRT_URL="https://github.com"
 
 TOP=$(cd "$(dirname "$0")" && pwd)
 JOBS="${1:-$(nproc)}"
