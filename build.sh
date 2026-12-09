@@ -6,7 +6,9 @@
 
 set -e
 
-OPENWRT_URL="https://github.com"
+HOST="github.com"
+REPO="openwrt/openwrt.git"
+OPENWRT_URL="https://${HOST}/${REPO}"
 
 TOP=$(cd "$(dirname "$0")" && pwd)
 JOBS="${1:-$(nproc)}"
