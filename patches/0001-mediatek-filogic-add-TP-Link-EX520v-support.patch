@@ -5,7 +5,7 @@ Subject: [PATCH] mediatek: filogic: add TP-Link EX520v support
 
 ---
  .../uboot-envtools/files/mediatek_filogic     |   1 +
- .../mediatek/dts/mt7981b-tplink-ex520v.dts    | 322 ++++++++++++++++++
+ .../mediatek/dts/mt7981b-tplink-ex520v.dts    | 323 ++++++++++++++++++
  .../filogic/base-files/etc/board.d/01_leds    |   7 +
  .../filogic/base-files/etc/board.d/02_network |   6 +
  .../etc/hotplug.d/firmware/11-mt76-caldata    |   3 +
@@ -13,7 +13,7 @@ Subject: [PATCH] mediatek: filogic: add TP-Link EX520v support
  .../base-files/lib/preinit/09_mount_cfg_part  |   3 +
  .../base-files/lib/upgrade/platform.sh        |   1 +
  target/linux/mediatek/image/filogic.mk        |  14 +
- 9 files changed, 362 insertions(+)
+ 9 files changed, 363 insertions(+)
  create mode 100644 target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts
 
 diff --git a/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic b/package/boot/uboot-tools/uboot-envtools/files/mediatek_filogic
@@ -33,7 +33,7 @@ new file mode 100644
 index 0000000000..34fe6256f8
 --- /dev/null
 +++ b/target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts
-@@ -0,0 +1,322 @@
+@@ -0,0 +1,323 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 +
 +/dts-v1/;
@@ -332,6 +332,7 @@ index 0000000000..34fe6256f8
 +			partition@ad00000 {
 +				label = "container";
 +				reg = <0xad00000 0xc800000>;
++				read-only;
 +			};
 +		};
 +	};
@@ -409,3 +410,75 @@ index 90125db143..97e69df36e 100644
 +	tplink,ex520v)
 +		ln -sf /tmp/misc_ro/0x00440000 /lib/firmware/$FIRMWARE
 +		;;
+ 	tplink,f65-v1)
+ 		ln -sf /tmp/factory/radio /lib/firmware/$FIRMWARE
+ 		;;
+diff --git a/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac b/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac
+index 730d674f62..ae31175461 100644
+--- a/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac
++++ b/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac
+@@ -276,6 +276,11 @@ case "$board" in
+ 		[ "$PHYNBR" = "0" ] && echo $addr > /sys${DEVPATH}/macaddress
+ 		[ "$PHYNBR" = "1" ] && macaddr_add $addr 1 > /sys${DEVPATH}/macaddress
+ 		;;
++	tplink,ex520v)
++		addr=$(get_mac_binary "/tmp/misc_ro/0x0038F1E0" 0)
++		[ "$PHYNBR" = "0" ] && macaddr_add $addr 6 > /sys${DEVPATH}/macaddress
++		[ "$PHYNBR" = "1" ] && macaddr_add $addr 7 > /sys${DEVPATH}/macaddress
++		;;
+ 	tplink,fr365-v1)
+ 		addr=$(strings /dev/mtd11 | grep 'option macaddr' | awk -F"'" '{print $2}')
+ 		[ "$PHYNBR" = "0" ] && echo $addr > /sys${DEVPATH}/macaddress
+diff --git a/target/linux/mediatek/filogic/base-files/lib/preinit/09_mount_cfg_part b/target/linux/mediatek/filogic/base-files/lib/preinit/09_mount_cfg_part
+index acb8e6b4d1..7e1eaa58a8 100644
+--- a/target/linux/mediatek/filogic/base-files/lib/preinit/09_mount_cfg_part
++++ b/target/linux/mediatek/filogic/base-files/lib/preinit/09_mount_cfg_part
+@@ -26,6 +26,9 @@ preinit_mount_cfg_part() {
+ 	tplink,f65-v1)
+ 		mount_ubi_part "factory" "ubi_factory_data"
+ 		;;
++	tplink,ex520v)
++		mount_ubi_part "misc_ro" "misc_ro"
++		;;
+ 	tplink,fr365-v1)
+ 		mount_ubi_part "wlan" "ubi_wlan_factory_data"
+ 		;;
+diff --git a/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh b/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
+index f7cbd40a65..e7ca08e8ab 100644
+--- a/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
++++ b/target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
+@@ -277,6 +277,7 @@ platform_do_upgrade() {
+ 	tplink,archer-ax80-v1|\
+ 	tplink,archer-ax80-v1-eu|\
+ 	tplink,be450|\
++	tplink,ex520v|\
+ 	tplink,re6000xd)
+ 		CI_UBIPART="ubi0"
+ 		nand_do_upgrade "$1"
+diff --git a/target/linux/mediatek/image/filogic.mk b/target/linux/mediatek/image/filogic.mk
+index 1696036692..117ef6da7a 100644
+--- a/target/linux/mediatek/image/filogic.mk
++++ b/target/linux/mediatek/image/filogic.mk
+@@ -3257,6 +3257,20 @@ define Device/tplink_re6000xd
+ endef
+ TARGET_DEVICES += tplink_re6000xd
+ 
++define Device/tplink_ex520v
++  DEVICE_VENDOR := TP-Link
++  DEVICE_MODEL := EX520v
++  DEVICE_DTS := mt7981b-tplink-ex520v
++  DEVICE_DTS_DIR := ../dts
++  BLOCKSIZE := 256k
++  PAGESIZE := 4096
++  KERNEL_INITRAMFS := kernel-bin | lzma | \
++	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 64k
++  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
++  DEVICE_PACKAGES := kmod-mt7915e kmod-mt7981-firmware mt7981-wo-firmware kmod-usb3 kmod-usb-ledtrig-usbport
++endef
++TARGET_DEVICES += tplink_ex520v
++
+ define Device/tplink_f65-v1
+   DEVICE_VENDOR := TP-Link
+   DEVICE_MODEL := F65
+-- 
+2.47.3
