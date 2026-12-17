@@ -6,7 +6,8 @@
 
 set -e
 
-OPENWRT_URL=https://github.com
+GH_HOST="github.com"
+OPENWRT_URL="https://${GH_HOST}/openwrt/openwrt.git"
 OPENWRT_COMMIT=44b73b738d18e424d86a34be3fb1d93cf3d718d6   # openwrt-25.12
 
 TOP=$(cd "$(dirname "$0")" && pwd)
