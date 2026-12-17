@@ -20,7 +20,6 @@ git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
-# container bolumundeki read-only kilidini otomatik kaldir
 sed -i '/label = "container";/,/};/s/read-only;//' target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts
 
 cp "$TOP/config/feeds.conf" feeds.conf
