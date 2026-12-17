@@ -6,7 +6,7 @@
 
 set -e
 
-OPENWRT_URL=https://github.com/openwrt/openwrt.git
+OPENWRT_URL=https://github.com
 OPENWRT_COMMIT=44b73b738d18e424d86a34be3fb1d93cf3d718d6   # openwrt-25.12
 
 TOP=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +19,9 @@ cd "$TOP/openwrt"
 git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
+
+# container bolumundeki read-only kilidini otomatik kaldir
+sed -i '/label = "container";/,/};/s/read-only;//' target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts
 
 cp "$TOP/config/feeds.conf" feeds.conf
 ./scripts/feeds update -a
