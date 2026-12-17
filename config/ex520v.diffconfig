@@ -9,21 +9,22 @@ CONFIG_LUCI_LANG_tr=y
 CONFIG_KERNEL_BUILD_USER="openwrt"
 CONFIG_KERNEL_BUILD_DOMAIN="openwrt"
 
-# Resmi OpenWrt Tarzi Tam Wi-Fi (WDS destekli) ve Turkce LuCI
+# Tam Wi-Fi (WDS destekli) + Turkce LuCI
 # CONFIG_PACKAGE_wpad-basic-mbedtls is not set
 CONFIG_PACKAGE_wpad-mbedtls=y
 CONFIG_PACKAGE_luci=y
 CONFIG_PACKAGE_luci-ssl=y
 CONFIG_PACKAGE_luci-i18n-base-tr=y
 CONFIG_PACKAGE_luci-i18n-firewall-tr=y
-CONFIG_PACKAGE_luci-i18n-opkg-tr=y
+CONFIG_PACKAGE_luci-i18n-package-manager-tr=y
 
-# Donanim (LED, Tuslar, USB, Dual-Boot ve 190MB Overlay)
+# Donanim (LED, Tuslar, USB 3.0, Dual-Boot ve 190MB Overlay)
 CONFIG_PACKAGE_uboot-envtools=y
 CONFIG_PACKAGE_ubi-utils=y
 CONFIG_PACKAGE_block-mount=y
 CONFIG_PACKAGE_kmod-usb3=y
 CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=y
 CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-storage-uas=y
 CONFIG_PACKAGE_kmod-fs-ext4=y
 CONFIG_PACKAGE_e2fsprogs=y
