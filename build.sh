@@ -1,35 +1,39 @@
-#!/bin/sh
-# Builds OpenWrt for the TP-Link EX520v from pinned upstream sources plus the
-# device support patch in patches/. Output: openwrt/bin/targets/mediatek/filogic/
-#
-# Usage: ./build.sh [jobs]
-
+#!/usr/bin/env bash
 set -e
 
-OPENWRT_URL=https://github.com/openwrt/openwrt.git
+GH_HOST="github.com"
+OPENWRT_URL="https://${GH_HOST}/openwrt/openwrt.git"
 OPENWRT_COMMIT=44b73b738d18e424d86a34be3fb1d93cf3d718d6   # openwrt-25.12
 
 TOP=$(cd "$(dirname "$0")" && pwd)
 JOBS="${1:-$(nproc)}"
 
-if [ ! -d "$TOP/openwrt/.git" ]; then
-	git clone "$OPENWRT_URL" "$TOP/openwrt"
-fi
-cd "$TOP/openwrt"
+git clone --filter=blob:none --no-checkout "$OPENWRT_URL" openwrt
+cd openwrt
 git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
+
+# Genisletilmis (~356 MB) tek parca UBI alani icin DTS ve sysupgrade uyarlamasi
+python3 -c '
+p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
+s = open(p).read()
+old = s[s.index("partition@4900000 {"):s.index("};\n\t};\n};")]
+new = """partition@4900000 {
+\t\t\t\tlabel = "ubi";
+\t\t\t\treg = <0x4900000 0x19700000>;
+\t\t\t};"""
+open(p, "w").write(s.replace(old, new))
+'
+sed -i 's/CI_UBIPART="ubi0"/CI_UBIPART="ubi"/' target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
 
 cp "$TOP/config/feeds.conf" feeds.conf
 ./scripts/feeds update -a
 ./scripts/feeds install -a
 
+cp -a "$TOP/files/." files/
 cp "$TOP/config/ex520v.diffconfig" .config
 make defconfig
 
-rm -rf files
-cp -R "$TOP/files" files
-
 make -j"$JOBS" download
-make -j"$JOBS" world
-ls -l bin/targets/mediatek/filogic/
+make -j"$JOBS"
