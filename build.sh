@@ -14,16 +14,17 @@ git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
-# Genisletilmis (~356 MB) tek parca UBI alani icin DTS ve sysupgrade uyarlamasi
+# Genisletilmis tek parca UBI alani (0x2100000'dan itibaren ~380 MB)
 python3 -c '
 p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
 s = open(p).read()
-old = s[s.index("partition@4900000 {"):s.index("};\n\t};\n};")]
-new = """partition@4900000 {
+start = s.index("partition@2100000 {")
+end = s.index("};\n\t};\n};", start) + 2
+new = """partition@2100000 {
 \t\t\t\tlabel = "ubi";
-\t\t\t\treg = <0x4900000 0x19700000>;
+\t\t\t\treg = <0x2100000 0x1bf00000>;
 \t\t\t};"""
-open(p, "w").write(s.replace(old, new))
+open(p, "w").write(s[:start] + new + s[end:])
 '
 sed -i 's/CI_UBIPART="ubi0"/CI_UBIPART="ubi"/' target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
 
@@ -36,4 +37,4 @@ cp "$TOP/config/ex520v.diffconfig" .config
 make defconfig
 
 make -j"$JOBS" download
-make -j"$JOBS"
+make -j"$JOBS" || make -j1 V=s
