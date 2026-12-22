@@ -3,7 +3,7 @@ set -e
 
 GH_HOST="github.com"
 OPENWRT_URL="https://${GH_HOST}/openwrt/openwrt.git"
-OPENWRT_COMMIT=44b73b738d18e424d86a34be3fb1d93cf3d718d6   # openwrt-25.12
+OPENWRT_COMMIT="v25.12.7"   # openwrt-25.12.7
 
 TOP=$(cd "$(dirname "$0")" && pwd)
 JOBS="${1:-$(nproc)}"
