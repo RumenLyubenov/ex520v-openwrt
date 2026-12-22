@@ -14,35 +14,20 @@ git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
-# 1) Dual-Boot Haritasi:
-#    - ubi0 (0x02100000, 40MB): OpenWrt sistem/cekirdek
-#    - ubi1 (0x04900000, 40MB): Orijinal Turk Telekom yazilimi (yazilabilir)
-#    - ubi  (0x07100000, 367MB): OpenWrt rootfs_data (~315MB net bos alan)
 python3 -c '
 import re
 p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
 s = open(p).read()
 s = re.sub(r"\s*partition@(7100000|8000000|8f00000|9e00000|ad00000)\s*\{[^}]*\};", "", s, flags=re.S)
-s = s.replace(
-"""\t\t\tpartition@4900000 {
-\t\t\t\tlabel = "ubi1";
-\t\t\t\treg = <0x4900000 0x2800000>;
-\t\t\t\tread-only;
-\t\t\t};""",
-"""\t\t\tpartition@4900000 {
-\t\t\t\tlabel = "ubi1";
-\t\t\t\treg = <0x04900000 0x02800000>;
-\t\t\t};
-
-\t\t\tpartition@7100000 {
-\t\t\t\tlabel = "ubi";
-\t\t\t\treg = <0x07100000 0x16f00000>;
-\t\t\t};"""
+s = re.sub(
+    r"partition@4900000\s*\{[^}]*\};",
+    "partition@4900000 {\n\t\t\t\tlabel = \"ubi1\";\n\t\t\t\treg = <0x04900000 0x02800000>;\n\t\t\t};\n\n\t\t\tpartition@7100000 {\n\t\t\t\tlabel = \"ubi\";\n\t\t\t\treg = <0x07100000 0x16f00000>;\n\t\t\t};",
+    s,
+    flags=re.S
 )
 open(p, "w").write(s)
 '
 
-# 2) U-Boot acilisinda "kernel" volume guncellemesi icin standart sysupgrade ayari
 python3 -c '
 p = "target/linux/mediatek/image/filogic.mk"
 s = open(p).read()
