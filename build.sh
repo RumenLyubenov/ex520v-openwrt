@@ -14,28 +14,31 @@ git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
+# 1) ubi0 (40MB) ve ubi (407MB) tek parca 447MB (0x1bf00000) olarak birlestirilir
 python3 -c '
 import re
 p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
 s = open(p).read()
 s = re.sub(
-    r"partition@4900000\s*\{[^}]*\};",
-    "partition@4900000 {\n\t\t\t\tlabel = \"ubi\";\n\t\t\t\treg = <0x4900000 0x19700000>;\n\t\t\t};",
+    r"partition@2100000\s*\{[^}]*\};",
+    "partition@2100000 {\n\t\t\t\tlabel = \"ubi0\";\n\t\t\t\treg = <0x02100000 0x1bf00000>;\n\t\t\t};",
     s,
     flags=re.S
 )
+s = re.sub(r"\s*partition@4900000\s*\{[^}]*\};", "", s, flags=re.S)
+s = re.sub(r"\s*partition@ad00000\s*\{[^}]*\};", "", s, flags=re.S)
 open(p, "w").write(s)
 '
 
-sed -i 's/CI_KERNPART="kernel"/CI_KERNPART="uboot"/' target/linux/mediatek/filogic/base-files/lib/upgrade/platform.sh
+# 2) U-Boot acilisinda "kernel" volume guncellemesi icin standart sysupgrade ayari
 python3 -c '
 p = "target/linux/mediatek/image/filogic.mk"
 s = open(p).read()
 idx = s.index("define Device/tplink_ex520v")
 end = s.index("endef", idx)
 block = s[idx:end]
-if "KERNEL_IN_UBI" in block and "UBOOT_IN_UBI" not in block:
-    block = block.replace("KERNEL_IN_UBI := 1", "KERNEL_IN_UBI := 1\n  CI_KERNPART := uboot")
+if "KERNEL_IN_UBI" in block and "CI_KERNPART" not in block:
+    block = block.replace("KERNEL_IN_UBI := 1", "KERNEL_IN_UBI := 1\n  CI_KERNPART := kernel")
 s = s[:idx] + block + s[end:]
 open(p, "w").write(s)
 '
