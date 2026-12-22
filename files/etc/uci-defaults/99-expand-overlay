@@ -1,6 +1,6 @@
 #!/bin/sh
 
-if ! fw_printenv bootargs 2>/dev/null | grep -q "ubi.mtd=ubi "; then
+if ! fw_printenv bootargs 2>/dev/null | grep -q "ubi.mtd=ubi"; then
     fw_setenv bootargs "console=ttyS0,115200n8 earlycon=uart8250,mmio32,0x11002000 ubi.mtd=ubi0 ubi.mtd=ubi"
 fi
 
