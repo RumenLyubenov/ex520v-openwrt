@@ -14,19 +14,29 @@ git checkout -q "$OPENWRT_COMMIT"
 git checkout -q -B ex520v
 git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patch
 
-# 1) ubi0 (40MB) ve ubi (407MB) tek parca 447MB (0x1bf00000) olarak birlestirilir
+# 1) Dual-Boot Haritasi:
+#    - ubi0 (0x02100000, 40MB): OpenWrt sistem/cekirdek
+#    - ubi1 (0x04900000, 40MB): Orijinal Turk Telekom yazilimi (korunur)
+#    - ubi  (0x07100000, 367MB): OpenWrt rootfs_data (~315MB net bos alan)
 python3 -c '
-import re
 p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
 s = open(p).read()
-s = re.sub(
-    r"partition@2100000\s*\{[^}]*\};",
-    "partition@2100000 {\n\t\t\t\tlabel = \"ubi0\";\n\t\t\t\treg = <0x02100000 0x1bf00000>;\n\t\t\t};",
-    s,
-    flags=re.S
+s = s.replace(
+"""\t\t\tpartition@4900000 {
+\t\t\t\tlabel = "ubi1";
+\t\t\t\treg = <0x4900000 0x2800000>;
+\t\t\t\tread-only;
+\t\t\t};""",
+"""\t\t\tpartition@4900000 {
+\t\t\t\tlabel = "ubi1";
+\t\t\t\treg = <0x04900000 0x02800000>;
+\t\t\t};
+
+\t\t\tpartition@7100000 {
+\t\t\t\tlabel = "ubi";
+\t\t\t\treg = <0x07100000 0x16f00000>;
+\t\t\t};"""
 )
-s = re.sub(r"\s*partition@4900000\s*\{[^}]*\};", "", s, flags=re.S)
-s = re.sub(r"\s*partition@ad00000\s*\{[^}]*\};", "", s, flags=re.S)
 open(p, "w").write(s)
 '
 
