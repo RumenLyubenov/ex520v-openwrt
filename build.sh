@@ -16,11 +16,13 @@ git -c user.name=build -c user.email=build@localhost am -q "$TOP"/patches/*.patc
 
 # 1) Dual-Boot Haritasi:
 #    - ubi0 (0x02100000, 40MB): OpenWrt sistem/cekirdek
-#    - ubi1 (0x04900000, 40MB): Orijinal Turk Telekom yazilimi (korunur)
+#    - ubi1 (0x04900000, 40MB): Orijinal Turk Telekom yazilimi (yazilabilir)
 #    - ubi  (0x07100000, 367MB): OpenWrt rootfs_data (~315MB net bos alan)
 python3 -c '
+import re
 p = "target/linux/mediatek/dts/mt7981b-tplink-ex520v.dts"
 s = open(p).read()
+s = re.sub(r"\s*partition@(7100000|8000000|8f00000|9e00000|ad00000)\s*\{[^}]*\};", "", s, flags=re.S)
 s = s.replace(
 """\t\t\tpartition@4900000 {
 \t\t\t\tlabel = "ubi1";
