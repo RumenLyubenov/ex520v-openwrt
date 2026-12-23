@@ -26,6 +26,8 @@ s = re.sub(
     flags=re.S
 )
 open(p, "w").write(s)
+print("=== YENI BOLUM HARITASI ===")
+print(re.search(r"partitions\s*\{.*?\};", s, flags=re.S).group(0))
 '
 
 python3 -c '
