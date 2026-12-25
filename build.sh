@@ -50,8 +50,11 @@ cp -a "$TOP/files/." files/
 cp "$TOP/config/ex520v.diffconfig" .config
 
 sed -i '/wpad/d' .config
+sed -i '/hostapd-mbedtls/d' .config
+sed -i '/wpa-supplicant-mbedtls/d' .config
 echo '# CONFIG_PACKAGE_wpad-basic-mbedtls is not set' >> .config
-echo 'CONFIG_PACKAGE_wpad-mbedtls=y' >> .config
+echo '# CONFIG_PACKAGE_wpad-mbedtls is not set' >> .config
+echo 'CONFIG_PACKAGE_wpad-openssl=y' >> .config
 
 make defconfig
 
