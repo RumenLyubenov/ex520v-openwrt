@@ -48,6 +48,11 @@ cp "$TOP/config/feeds.conf" feeds.conf
 
 cp -a "$TOP/files/." files/
 cp "$TOP/config/ex520v.diffconfig" .config
+
+sed -i '/wpad/d' .config
+echo '# CONFIG_PACKAGE_wpad-basic-mbedtls is not set' >> .config
+echo 'CONFIG_PACKAGE_wpad-mbedtls=y' >> .config
+
 make defconfig
 
 make -j"$JOBS" download
